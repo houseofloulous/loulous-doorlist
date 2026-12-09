@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<!-- door-build: events=dec-atelier | images=match-github-landing-events | pass=House -->
+<!-- door-build: events=dec-atelier | images=match-github-landing-events | pass=House | cards=coat-phone-v2 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <title>House of LouLou's — Door</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LouLou Door">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#162B3B">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/manifest.webmanifest?b=20251209a">
   <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/houseofloulous/loulous-doorlist@main/apple-touch-icon.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
   <style>
@@ -2374,8 +2376,11 @@
         if(seat) listBody+=` · ${esc(seat)}`;
       }
       const listTag=`<div class="card-tag">${cabTag}${dot}${listBody}</div>`;
-      const coat=String(g.coatCheck||'').trim();
-      const phoneChk=String(g.phoneCheckNum||'').trim();
+      const loc=local[g.id]||{};
+      const coatRaw=loc.coat!=null?loc.coat:g.coatCheck;
+      const phoneRaw=loc.phoneCheck!=null?loc.phoneCheck:g.phoneCheckNum;
+      const coat=String(coatRaw??'').trim();
+      const phoneChk=String(phoneRaw??'').trim();
       const checkLines=[];
       if(coat) checkLines.push(`🧥 Coat #${esc(coat)}`);
       if(phoneChk) checkLines.push(`📱 Phone #${esc(phoneChk)}`);
@@ -2943,6 +2948,9 @@
       }
     }
 
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});
+    }
     if(EVENTS.length===1) pickEv(0);
     else{ buildEvList(); }
     if(window.visualViewport){

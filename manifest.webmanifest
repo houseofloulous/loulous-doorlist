@@ -1,7 +1,7 @@
 {
   "name": "House of LouLou's Door",
   "short_name": "LouLou Door",
-  "start_url": "/",
+  "start_url": "/?b=20251209a",
   "scope": "/",
   "display": "standalone",
   "background_color": "#162B3B",
