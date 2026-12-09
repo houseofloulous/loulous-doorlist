@@ -497,7 +497,7 @@
       ['Sacha'],
       ['Yannick','Kat'],
       ['Angelina','Steve Ullman'],
-      ['Angelika Richter','Leo Staroselsky'],
+      ['Angelika Richter','Leo Staroselsky','Olya Goncharuk'],
       ['Bryan Benjamin','Sandra Benjamin'],
       ['Niko Exarhos','Isabel Jaramillo'],
     ];
@@ -1520,15 +1520,19 @@
       if(listFieldMatches(g,'working')) return true;
       return listSegmentsLower(g).some(seg=>normListKey(seg)==='working');
     }
+    /** Airtable RSVP is a select. Pies count Yes only. */
+    function guestRsvpYes(g){
+      return String(g&&g.rsvp||'').split(/[,;]+/).some(part=>part.trim().toLowerCase()==='yes');
+    }
 
     /** Pie snapshot. Kept separate from the door list so a reload cannot undo a check-in. */
     let ratioGuests=null;
     let ratioRefreshedAt=0;
     let ratioRefreshError='';
     let eventLoadGen=0;
-    /** All ratio pies use the latest Airtable pull; anyone with List = Working is excluded. */
+    /** Pies match the Airtable slice: RSVP is Yes, and List does not include Working. */
     function guestsForRatios(){
-      return (ratioGuests||guests).filter(g=>!guestIsWorking(g));
+      return (ratioGuests||guests).filter(g=>guestRsvpYes(g)&&!guestIsWorking(g));
     }
 
     function refreshRatiosIfOpen(){
