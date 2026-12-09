@@ -140,6 +140,8 @@
     .card-name{font-size:11px;color:var(--dark);line-height:1.3;}
     .card-tick{color:var(--blue);font-size:16px;margin-right:4px;font-weight:700;line-height:1;}
     .card-tag{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--warm);margin-top:2px;display:flex;align-items:center;gap:3px;}
+    .card-checks{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:13px;line-height:1.2;color:var(--dark);letter-spacing:0;text-transform:none;}
+    .card-check{white-space:nowrap;}
     @media(min-width:481px){
       .card-body{padding:8px 9px 10px;}
       .card-name{font-size:15px;line-height:1.35;}
@@ -176,7 +178,7 @@
     .ratio-swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);}
     .ratio-leg-lbl{flex:1;}
     .ratio-leg-pct{color:var(--warm);font-size:12px;white-space:nowrap;}
-    #detailView{display:none;position:fixed;inset:0;background:#f2ede8;z-index:200;overflow-y:auto;}
+    #detailView{display:none;position:fixed;inset:0;height:100dvh;background:#f2ede8;z-index:200;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
     .detail-head{background:var(--blue);padding:0 0 24px;text-align:center;}
     .detail-nav{display:flex;align-items:center;padding:14px 16px 0;}
     .back-btn{background:none;border:none;color:rgba(255,255,255,.92);cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:1;display:flex;align-items:center;padding:4px 0;text-align:left;-webkit-font-smoothing:antialiased;}
@@ -187,7 +189,7 @@
     .detail-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:3px;letter-spacing:.06em;}
     .detail-chips{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;padding:0 20px;}
     .det-chip{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);border-radius:6px;padding:5px 12px;font-size:11px;text-decoration:none;}
-    .det-cards{padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:40px;}
+    .det-cards{padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:max(48px,env(safe-area-inset-bottom));}
     .det-card{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
     .det-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.05);}
     .det-row:last-of-type{border-bottom:none;}
@@ -294,6 +296,13 @@
       .card-body{padding:9px 8px 10px;}
       .card-name{font-size:16px;line-height:1.35;}
       .card-tag{font-size:13px;letter-spacing:.04em;margin-top:3px;}
+      .card-checks{font-size:15px;gap:6px 10px;}
+      .detail-avatar,.detail-init{width:64px;height:64px;font-size:24px;}
+      .det-cards{display:flex;flex-direction:column;}
+      .det-card-coat{order:1;}
+      .det-card-phone{order:2;}
+      .det-card-main{order:3;}
+      .det-card-notes{order:4;}
       .card-tick{font-size:20px;}
       .cstate-txt{font-size:15px;}
       .back-btn{font-size:15px;}
@@ -2367,11 +2376,19 @@
         if(seat) listBody+=` · ${esc(seat)}`;
       }
       const listTag=`<div class="card-tag">${cabTag}${dot}${listBody}</div>`;
+      const coatNum=String(g.coatCheck||'').trim();
+      const phoneNum=String(g.phoneCheckNum||'').trim();
+      const checks=[
+        coatNum?`<span class="card-check">🧥 ${esc(coatNum)}</span>`:'',
+        phoneNum?`<span class="card-check">📱 ${esc(phoneNum)}</span>`:''
+      ].filter(Boolean).join('');
+      const checksTag=checks?`<div class="card-checks">${checks}</div>`:'';
       return `<div class="card${g.checkedIn?' checked':''}" onclick="openDetail('${g.id}')">
         ${ph}
         <div class="card-body">
           <div class="card-name">${g.checkedIn?'<span class="card-tick">✓</span>':''}${esc(g.name)}</div>
           ${listTag}
+          ${checksTag}
         </div>
       </div>`;
     }
@@ -2405,7 +2422,7 @@
           </div>
         </div>
         <div class="det-cards">
-          <div class="det-card">
+          <div class="det-card det-card-main">
             <div class="det-row">
               <div class="det-lbl">✓ Checked In:</div>
               <label class="toggle"><input type="checkbox" id="dCI" ${g.checkedIn?'checked':''} onchange="autoSave()"><span class="slider"></span></label>
@@ -2438,19 +2455,19 @@
               <label class="toggle"><input type="checkbox" id="dCabaret" ${g.cabaret?'checked':''} onchange="autoSave()"><span class="slider"></span></label>
             </div>`:''}
           </div>
-          <div class="det-card">
+          <div class="det-card det-card-coat">
             <div class="det-input-wrap">
               <div class="det-input-lbl">🧥 Coat Check #</div>
               <input class="det-input" id="dCoat" value="${esc(coatVal)}" placeholder="e.g. 69" oninput="scheduleTextSave()" onblur="saveLocal()">
             </div>
           </div>
-          <div class="det-card">
+          <div class="det-card det-card-phone">
             <div class="det-input-wrap">
               <div class="det-input-lbl">📱 Phone Check #</div>
               <input class="det-input" id="dPhoneCheck" value="${esc(phoneCheckVal)}" placeholder="e.g. 69" oninput="scheduleTextSave()" onblur="saveLocal()">
             </div>
           </div>
-          <div class="det-card">
+          <div class="det-card det-card-notes">
             <div class="det-input-wrap">
               <div class="det-input-lbl">📝 Door Notes:</div>
               <textarea class="det-input" id="dNotes" placeholder="Issues at the Door" oninput="scheduleTextSave()" onblur="saveLocal()">${esc(notesVal)}</textarea>
