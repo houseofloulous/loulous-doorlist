@@ -142,6 +142,7 @@
     .card-tag{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--warm);margin-top:2px;display:flex;align-items:center;gap:3px;}
     .card-checks{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:13px;line-height:1.2;color:var(--dark);letter-spacing:0;text-transform:none;}
     .card-check{white-space:nowrap;}
+    .card-note{margin-top:4px;font-size:13px;line-height:1.35;color:var(--dark);letter-spacing:0;text-transform:none;white-space:pre-wrap;word-break:break-word;}
     @media(min-width:481px){
       .card-body{padding:8px 9px 10px;}
       .card-name{font-size:15px;line-height:1.35;}
@@ -297,6 +298,7 @@
       .card-name{font-size:16px;line-height:1.35;}
       .card-tag{font-size:13px;letter-spacing:.04em;margin-top:3px;}
       .card-checks{font-size:15px;gap:6px 10px;}
+      .card-note{font-size:15px;}
       .detail-avatar,.detail-init{width:64px;height:64px;font-size:24px;}
       .det-cards{display:flex;flex-direction:column;}
       .det-card-coat{order:1;}
@@ -2383,12 +2385,15 @@
         phoneNum?`<span class="card-check">📱 ${esc(phoneNum)}</span>`:''
       ].filter(Boolean).join('');
       const checksTag=checks?`<div class="card-checks">${checks}</div>`:'';
+      const noteText=String(g.doorNotes||'').trim();
+      const noteTag=noteText?`<div class="card-note">📝 ${esc(noteText)}</div>`:'';
       return `<div class="card${g.checkedIn?' checked':''}" onclick="openDetail('${g.id}')">
         ${ph}
         <div class="card-body">
           <div class="card-name">${g.checkedIn?'<span class="card-tick">✓</span>':''}${esc(g.name)}</div>
           ${listTag}
           ${checksTag}
+          ${noteTag}
         </div>
       </div>`;
     }
