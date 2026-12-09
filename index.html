@@ -2975,6 +2975,9 @@
       pushDoorPad().catch(()=>{});
     });
     setInterval(()=>flushPendingQueue().catch(()=>{}), 30000);
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(function(){});
+    }
   </script>
 
 </body>
