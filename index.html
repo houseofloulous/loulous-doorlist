@@ -130,6 +130,7 @@
       align-items:stretch;
       gap:var(--ggrid);
     }
+    .table-party-label{text-align:center;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--dark);margin:0 0 10px;}
     .table-party-inner>.card{flex:0 0 auto;width:var(--guest-card-w);}
     .card{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.07);transition:transform .12s,filter .15s,opacity .15s;}
     .card:active{transform:scale(.96);}
@@ -299,6 +300,7 @@
       .card-tag{font-size:13px;letter-spacing:.04em;margin-top:3px;}
       .card-checks{font-size:15px;gap:6px 10px;}
       .card-note{font-size:15px;}
+      .table-party-label{font-size:16px;}
       .detail-avatar,.detail-init{width:64px;height:64px;font-size:24px;}
       .det-cards{display:flex;flex-direction:column;}
       .det-card-coat{order:1;}
@@ -2024,6 +2026,21 @@
         return (a.name||'').localeCompare((b.name||''),undefined,{sensitivity:'base'});
       });
     }
+    function tableNumberFromGuest(g){
+      const m=String(g&&g.doorNotes||'').match(/\btable\s*#?\s*(\d+)\b/i);
+      if(!m) return null;
+      const n=parseInt(m[1],10);
+      return n>0?n:null;
+    }
+    function tableNumberForMembers(members){
+      let best=null;
+      for(const g of members||[]){
+        const n=tableNumberFromGuest(g);
+        if(n==null) continue;
+        if(best==null||n<best) best=n;
+      }
+      return best;
+    }
     function buildTablePartyLayout(list){
       const buckets=TABLE_PARTY_GROUPS.map(()=>[]);
       const ungrouped=[];
@@ -2040,6 +2057,13 @@
       for(const g of sortTablePartyMembers(ungrouped)){
         groups.push({order:1000+groups.length, members:[g]});
       }
+      for(const grp of groups) grp.tableNumber=tableNumberForMembers(grp.members);
+      groups.sort((a,b)=>{
+        const an=a.tableNumber==null?100000+a.order:a.tableNumber;
+        const bn=b.tableNumber==null?100000+b.order:b.tableNumber;
+        if(an!==bn) return an-bn;
+        return a.order-b.order;
+      });
       return groups;
     }
     function filterTableListForSearch(list,q,byIdAll){
@@ -2073,9 +2097,10 @@
     function renderTablesGrid(list){
       const groups=buildTablePartyLayout(list);
       if(!groups.length) return '';
-      return `<div class="grid tables-grid">${groups.map(grp=>
-        `<div class="table-party"><div class="table-party-inner">${grp.members.map(gCard).join('')}</div></div>`
-      ).join('')}</div>`;
+      return `<div class="grid tables-grid">${groups.map(grp=>{
+        const label=grp.tableNumber?`<div class="table-party-label">Table ${grp.tableNumber}</div>`:'';
+        return `<div class="table-party">${label}<div class="table-party-inner">${grp.members.map(gCard).join('')}</div></div>`;
+      }).join('')}</div>`;
     }
 
     const DOOR_PAD_KEY='ll_door_pad_v1';
