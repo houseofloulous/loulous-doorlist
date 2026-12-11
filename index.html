@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- door-build: events=dec-atelier | images=match-github-landing-events | pass=House -->
+<!-- door-build: events=dec-atelier | images=match-github-landing-events | pass=House | tables=door-notes-v1 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -1950,7 +1950,7 @@
         if(curTab==='all') return list.filter(g=>!listFieldMatches(g,'working'));
         if(curTab==='working') return list.filter(g=>listFieldMatches(g,'working'));
         if(curTab==='vip') return list.filter(g=>listFieldMatches(g,'vip'));
-        if(curTab==='tables') return list.filter(g=>listFieldMatches(g,'table')||listFieldMatches(g,'tables'));
+        if(curTab==='tables') return list.filter(g=>guestListedAsTable(g)||tableNumberFromGuest(g)!=null);
         if(curTab==='ga') return list.filter(g=>listFieldMatches(g,'ga'));
         return list;
       }
@@ -2003,9 +2003,22 @@
       }
       return -1;
     }
-    /** Tables tab: List = Table, plus anyone seated in a party with those guests. */
+    /** Table # from Door Notes (or local unsaved notes overlay), e.g. "Table 1". */
+    function tableNumberFromGuest(g){
+      if(!g) return null;
+      const loc=g.id!=null?local[g.id]:null;
+      const notes=loc&&loc.notes!=null?loc.notes:g.doorNotes;
+      const m=String(notes==null?'':notes).match(/\btable\s*#?\s*(\d+)\b/i);
+      if(!m) return null;
+      const n=parseInt(m[1],10);
+      return n>0?n:null;
+    }
+    function guestListedAsTable(g){
+      return listFieldMatches(g,'table')||listFieldMatches(g,'tables');
+    }
+    /** Tables tab: List = Table, or Door Notes "Table N", plus hardcoded party mates. */
     function guestsForTablesTab(list){
-      const seated=list.filter(g=>listFieldMatches(g,'table')||listFieldMatches(g,'tables'));
+      const seated=list.filter(g=>guestListedAsTable(g)||tableNumberFromGuest(g)!=null);
       const partyIds=new Set();
       for(const g of seated){
         const idx=tablePartyGroupIndexForGuest(g);
@@ -2026,12 +2039,6 @@
         return (a.name||'').localeCompare((b.name||''),undefined,{sensitivity:'base'});
       });
     }
-    function tableNumberFromGuest(g){
-      const m=String(g&&g.doorNotes||'').match(/\btable\s*#?\s*(\d+)\b/i);
-      if(!m) return null;
-      const n=parseInt(m[1],10);
-      return n>0?n:null;
-    }
     function tableNumberForMembers(members){
       let best=null;
       for(const g of members||[]){
@@ -2042,22 +2049,35 @@
       return best;
     }
     function buildTablePartyLayout(list){
+      const used=new Set();
+      const groups=[];
+      const byNum=new Map();
+      for(const g of list){
+        const n=tableNumberFromGuest(g);
+        if(n==null) continue;
+        if(!byNum.has(n)) byNum.set(n,[]);
+        byNum.get(n).push(g);
+      }
+      for(const n of [...byNum.keys()].sort((a,b)=>a-b)){
+        const members=sortTablePartyMembers(byNum.get(n));
+        members.forEach(g=>used.add(g.id));
+        groups.push({order:n, tableNumber:n, members});
+      }
+      const leftover=list.filter(g=>!used.has(g.id));
       const buckets=TABLE_PARTY_GROUPS.map(()=>[]);
       const ungrouped=[];
-      for(const g of list){
+      for(const g of leftover){
         const idx=tablePartyGroupIndexForGuest(g);
         if(idx>=0) buckets[idx].push(g);
         else ungrouped.push(g);
       }
-      const groups=[];
       buckets.forEach((members,i)=>{
         if(!members.length) return;
-        groups.push({order:i, members:sortTablePartyMembers(members)});
+        groups.push({order:1000+i, tableNumber:tableNumberForMembers(members), members:sortTablePartyMembers(members)});
       });
       for(const g of sortTablePartyMembers(ungrouped)){
-        groups.push({order:1000+groups.length, members:[g]});
+        groups.push({order:2000+groups.length, tableNumber:tableNumberForMembers([g]), members:[g]});
       }
-      for(const grp of groups) grp.tableNumber=tableNumberForMembers(grp.members);
       groups.sort((a,b)=>{
         const an=a.tableNumber==null?100000+a.order:a.tableNumber;
         const bn=b.tableNumber==null?100000+b.order:b.tableNumber;
